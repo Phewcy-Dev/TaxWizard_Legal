@@ -1,0 +1,8 @@
+title: TaxWizard AI
+description: Legal documents — Privacy Policy, Terms of Use, Support
+theme: jekyll-theme-primer
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
