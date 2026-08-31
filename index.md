@@ -30,7 +30,9 @@ We think you should know exactly what the AI does and does not do.
 **Which models, and where**
 
 - Document reading and report summaries use **Google Gemini 3.5 Flash Lite** on **Vertex AI in the EU**, escalating once to **Gemini 3.5 Flash** when a document proves hard to read.
-- The Wizard AI tab uses **Gemini 3.5 Flash** on Vertex AI in the EU on the *Standard* setting, and an **OpenAI** model on the *Advanced* setting. OpenAI is served from a **global** endpoint that is **not inside the EU**. Note that OpenAI is also the automatic fallback on *Standard*: if the EU model cannot answer a turn, the request goes there rather than failing. Neither setting is a guarantee of EU-only processing — if a file must not leave the EU, do not attach it in the Wizard AI tab. Document reading in the Check tab is EU-only on both settings.
+- The Wizard AI tab uses **Gemini 3.5 Flash** on Vertex AI in the EU on the *Standard* setting, and an **OpenAI** model at OpenAI's **EU endpoint** on the *Advanced* setting. Each falls back to the other if its own call fails, so a question is answered rather than lost; both are EU endpoints, so that never moves your data. Document reading in the Check tab is served by the EU model on both settings.
+
+**Everything is processed inside the European Union.** Our gateway runs in the EU and both AI providers are called at their EU endpoints.
 
 **AI can be wrong.** A model can misread a figure, miss a line, or state something confidently and incorrectly. Check the source documents before you act on a result. Differences up to €1 are treated as acceptable rounding.
 

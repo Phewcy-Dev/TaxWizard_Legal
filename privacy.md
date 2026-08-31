@@ -28,7 +28,7 @@ This policy describes the Service as it actually works today. Where the architec
 - **We never ask the AI for identity data, with one narrow, deliberate exception**: the employee's **name as printed** on a payslip or an employment contract, returned only in the reply to your phone, so the App can group documents by person and discard a document belonging to somebody else. Identification numbers, tax numbers, social insurance numbers, addresses, and IBANs are explicitly excluded from what the model is asked to extract.
 - **The AI never computes money.** Every figure in a verdict comes from our own deterministic calculation engine, which runs on your device. The AI reads and describes; it does not calculate.
 - **There are no third-party analytics, advertising, or tracking SDKs in the App.**
-- **One caveat we will not hide:** Wizard AI requests can leave the EU. The optional **Advanced** tier sends them to OpenAI at a **global** endpoint by default, and the **Standard** tier falls back to that same endpoint if the EU model fails for a turn. This applies to the Wizard AI tab only — document reading in the Check tab is always EU. See section 5.3.
+- **Everything is processed inside the European Union.** Both AI providers we use are called at their EU endpoints, and our own gateway runs in the EU. There is no route that takes your content outside the EU.
 
 ---
 
@@ -117,8 +117,8 @@ This section is deliberately detailed, because the honest answer matters more th
 | Purpose | Model | Where it runs |
 |---|---|---|
 | Reading a document the phone could not settle | Google **Gemini 3.5 Flash Lite**, escalating once to **Gemini 3.5 Flash** when a document is refused as unreadable or the result looks implausibly short | Google **Vertex AI**, EU multi-region (`eu`) |
-| Wizard AI — Standard tier | Google **Gemini 3.5 Flash**, falling back to the OpenAI model below if the EU call fails | Google **Vertex AI**, EU multi-region (`eu`) — or, on that fallback, OpenAI's global endpoint. See 5.3 |
-| Wizard AI — Advanced tier | An **OpenAI** model, falling back to Gemini 3.5 Flash if OpenAI fails | **OpenAI's global endpoint — not the EU.** See 5.3 |
+| Wizard AI — Standard tier | Google **Gemini 3.5 Flash**, falling back to the OpenAI model below if that call fails | Google **Vertex AI**, EU multi-region (`eu`) |
+| Wizard AI — Advanced tier | An **OpenAI** model, falling back to Gemini 3.5 Flash if that call fails | **OpenAI's EU endpoint** (`eu.api.openai.com`) |
 | Plain-language summary of a finished report | Google **Gemini 3.5 Flash Lite** | Google **Vertex AI**, EU multi-region (`eu`) |
 
 Our own gateway runs on Google Cloud Run in the European Union. Document **reading** is Vertex-only for every tier; the Advanced tier's alternative provider is not enabled for document reading. The model tier you pick applies from your next request onward and never retroactively.
@@ -148,7 +148,7 @@ Therefore:
 
 ### 3.5 Training
 
-Content you send is processed to answer your request. Under the terms governing our use of Google Cloud and Vertex AI, submitted content is not used to train Google's models. For the Advanced tier, OpenAI's terms for API usage govern; we do not enable any training on submitted content. We do not build models of our own from your data and do not use your documents to improve any model.
+Content you send is processed to answer your request and for nothing else. Under the terms governing our use of Google Cloud and Vertex AI, submitted content is not used to train Google's models. Under OpenAI's API terms, content sent through the API is likewise not used to train OpenAI's models. We do not build models of our own from your data and do not use your documents to improve any model.
 
 ---
 
@@ -170,27 +170,27 @@ Note that for most documents this question does not arise on our side at all, be
 |---|---|---|
 | Google Cloud Platform — Cloud Run | Hosting our gateway | European Union |
 | Google Cloud Platform — Vertex AI | Reading documents, Wizard AI (Standard), report summaries | European Union (Vertex EU multi-region) |
-| OpenAI, L.L.C. | Wizard AI — the Advanced tier's primary model, and the fallback for the Standard tier when the EU model fails | **Global endpoint (`api.openai.com`) — outside the EU.** See 5.3 |
+| OpenAI Ireland Ltd. | Wizard AI — the Advanced tier's primary model, and the fallback for the Standard tier | European Union (OpenAI's EU endpoint, `eu.api.openai.com`) |
 | Apple Inc. | App distribution (App Store / TestFlight) and on-device system frameworks | Per Apple's own terms |
 
 Apple's on-device frameworks used for reading documents (PDF, text recognition, image handling, compression, cryptography) run entirely on your iPhone and send nothing to Apple.
 
 We use no other subprocessors, and no analytics or advertising providers.
 
-### 5.2 EU processing for the default path
+### 5.2 Everything runs inside the EU
 
-Our gateway and the Vertex AI region it calls are inside the European Union, and the permitted regions are fixed to an EU allowlist checked when the service starts, so a non-EU region cannot be configured by mistake.
+Our gateway, the Vertex AI region it calls, and the OpenAI endpoint used by the Advanced tier are all inside the European Union. The permitted Google regions are fixed to an EU allowlist checked when the service starts, so a non-EU region cannot be configured by mistake. **We do not transfer your content outside the European Union**, and there is no configured fallback to a non-EU region or endpoint.
 
-### 5.3 The Advanced tier is not in the EU — please read this
+### 5.3 The two model tiers in the Wizard AI tab
 
-The Wizard AI tab offers two model tiers, **Standard** and **Advanced**. Neither of them guarantees that a Wizard AI request stays inside the EU.
+The Wizard AI tab offers two model settings, **Standard** and **Advanced**. Both are served from inside the European Union.
 
-- **Advanced** sends your Wizard AI request to **OpenAI, L.L.C.** at its global endpoint (`api.openai.com`) **first**. That endpoint is outside the EU and your content may be processed in the United States or another third country.
-- **Standard** is answered by the EU model whenever that model succeeds. If the EU call fails outright for a turn, the request — your question and the files you attached — **falls back to that same OpenAI global endpoint** rather than simply failing. This fallback is automatic and is not announced separately at the moment it happens; the answer is labelled with the model that actually produced it, so check that label if residency matters to you.
+- **Standard** is answered by Google's model on Vertex AI in the EU.
+- **Advanced** is answered by OpenAI's model at OpenAI's EU endpoint (`eu.api.openai.com`), for questions that need stronger reasoning.
 
-Transfers to OpenAI are made under the **Standard Contractual Clauses** in OpenAI's data processing addendum (GDPR Art. 46); a copy of the safeguards relied on is available on request from **uladzislau.dudarau@gmail.com**.
+Each setting falls back to the other provider if its own call fails, so that your question is answered rather than lost. Because both providers are called at their EU endpoints, that fallback does not change where your content is processed. The answer is always labelled with the model that actually produced it.
 
-This is a deliberate, recorded decision for the current pilot period, and moving the OpenAI endpoint to its EU address is on our release checklist. **If you need a guarantee that a document never leaves the EU, do not attach it in the Wizard AI tab.** Document reading in the Check tab is never routed to OpenAI, on either tier — that path is EU-only.
+Reading a document in the Check tab is served by Google's model on Vertex AI in the EU, on both settings.
 
 ---
 

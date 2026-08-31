@@ -111,7 +111,7 @@ Only in one narrow, deliberate case. When a payroll register or a contract is re
 
 - **On your device**, for reading most documents and for **all** payroll arithmetic — the calculation engine and the Calculator run entirely on the phone.
 - **In the European Union**, on our own gateway, for the documents your phone could not read, for the AI report summary, and for Wizard AI questions. These are processed **transiently**: the bytes exist for the length of the request, are passed to the model, and are then released. Nothing is written to disk, to storage or to backups. One bounded exception: so that a retry after a dropped connection does not charge you twice, the **answer** to a request — not the document — is held in the gateway's memory for up to 10 minutes. For payslips and contracts that answer can include the employee's name as printed. It is never written to disk and is lost when the server restarts.
-- **One exception you should know about:** Wizard AI questions can be answered outside the EU. The **Advanced** setting sends them to a provider on a **global** endpoint first. The **Standard** setting uses the EU model, but if that call fails the question falls back to that same global provider rather than failing — so neither setting is a guarantee. If a file must not leave the EU, do not attach it in the Wizard AI tab. Document checking is unaffected: reading a document in the Check tab is served by the EU model on both settings. This is stated plainly in the [Privacy Policy](https://phewcy-dev.github.io/TaxWizard_Legal/privacy/).
+- **Both AI providers are called at their EU endpoints.** The **Standard** setting uses Google's model on Vertex AI in the EU; the **Advanced** setting uses OpenAI's model at OpenAI's EU endpoint. Each falls back to the other if its own call fails, so your question is answered rather than lost — and since both are in the EU, that fallback does not move your data. Reading a document in the Check tab is served by the EU model on both settings. This is set out in the [Privacy Policy](https://phewcy-dev.github.io/TaxWizard_Legal/privacy/).
 
 **What is stored on your servers?**
 
@@ -181,8 +181,10 @@ One thing to watch: **stopping a request that is already running still spends th
 
 One setting, shown in two places: Settings → Wizard AI → **AI model**, and a **Difficulty** picker under the Wizard AI composer. Two options:
 
-- **Standard** — *"Fast model, processed in the EU."* The EU model answers whenever it can. If that call fails outright, the question falls back to the same global provider Advanced uses, so that your answer is not simply lost.
-- **Advanced** — *"Stronger reasoning for complex requests."* Advanced routes Wizard AI questions to a provider on a **global** endpoint, not inside the EU, and falls back to the EU model if that provider fails.
+- **Standard** — *"Fast model, processed in the EU."* Google's model on Vertex AI in the EU. If that call fails outright, the question falls back to the Advanced provider so your answer is not simply lost.
+- **Advanced** — *"Stronger reasoning for complex requests."* OpenAI's model at OpenAI's EU endpoint, for questions that need more reasoning. It falls back to the Standard model if that call fails.
+
+Both providers are inside the EU, so the setting changes which model answers, never where your data is processed.
 
 Whichever setting you choose, the answer is labelled with the model that actually produced it. Document checking always stays with the EU model regardless of this setting.
 
